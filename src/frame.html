@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>无限尺度 · 微观世界探索模拟器</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#06141b">
+<style>
+*{box-sizing:border-box}body,html{background:#050e15;color:#f7fcfd;margin:0;width:100%;height:100%;font:16px "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;overflow:hidden;user-select:none;-webkit-tap-highlight-color:transparent}
+:root{--a:#87f8e2;--m:clamp(27px,4.8vw,108px);--soft:#c3d0d4;--panel:rgba(12,26,35,.6)}
+button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:background .2s,color .2s,transform .2s}button:hover{color:var(--a)}button:active{transform:scale(.96)}button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--a);outline-offset:4px}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.65;vertical-align:middle;flex:none}button svg{pointer-events:none}
+[hidden]{display:none!important}#sky,#shading,#loading{position:absolute;inset:0;width:100%;height:100%}#sky{touch-action:none;cursor:grab;display:block}#sky:active{cursor:grabbing}#shading{pointer-events:none;background:linear-gradient(0deg,rgba(3,10,16,.98) 0%,rgba(3,10,16,.82) 9%,transparent 26%,transparent 82%,rgba(2,10,16,.48)),linear-gradient(90deg,rgba(4,12,18,.90),rgba(4,13,21,.70) 19%,rgba(4,12,18,.18) 40%,transparent 56%),radial-gradient(ellipse at 56% 48%,transparent 51%,#02091155 100%)}
+header,footer,#story,#zoom,#guidance,#hot,#pinline{position:absolute}header{display:flex;align-items:center;justify-content:space-between;left:var(--m);right:var(--m);top:clamp(16px,4.6vh,54px);pointer-events:none}
+.brand{display:flex;align-items:center;gap:13px;font-size:23px;font-weight:600;letter-spacing:3px}.brand svg{width:46px;height:36px;stroke-width:2.4;color:var(--a)}.brand small{display:block;letter-spacing:3.2px;font-size:10px;font-weight:500;color:#c4d4da;margin-top:4px}
+#actions,#zoom{display:flex;align-items:center;gap:10px;pointer-events:auto}.round,#zoom{border:1px solid #e5f6ff35;background:var(--panel);backdrop-filter:blur(14px);border-radius:30px}.round{width:43px;height:43px}.round.on{color:var(--a);border-color:#87f8e26e}.round:hover,#zoom button:hover{background:#ffffff20}
+#story{left:var(--m);top:46%;transform:translateY(-50%);width:30%;max-width:395px;pointer-events:none;text-shadow:0 3px 18px #030c15a8}
+#band{color:var(--a);display:flex;align-items:center;font-size:14px;font-weight:500;letter-spacing:2.5px;gap:12px}
+#band:before{content:"";width:29px;height:2px;background:currentColor}
+#readout{display:flex;gap:12px;align-items:baseline;margin:14px 0 12px;white-space:nowrap}
+#number{font:350 clamp(65px,7.6vw,128px)/1 "Segoe UI",Arial;letter-spacing:-.055em;font-variant-numeric:tabular-nums}#unit{font-size:clamp(28px,3vw,58px);font-weight:350}#power{color:#cadee3;letter-spacing:.5px;font-size:16px;font-weight:400;display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap}#power sup{font-size:.78em;position:relative;top:-.58em}
+h1{font-weight:600;font-size:clamp(27px,2.6vw,46px);letter-spacing:2.2px;margin:0 0 13px}p{margin:0;color:#d1dce0;line-height:1.85}#caption{font-size:clamp(15px,1.15vw,19px);max-width:20em;min-height:3.75em;letter-spacing:.5px;text-wrap:pretty}
+#playbox{display:inline-flex;margin-top:clamp(20px,3.4vh,44px);pointer-events:auto;border-radius:32px;overflow:hidden;background:var(--a);color:#062b2b;text-shadow:none;align-items:center;box-shadow:0 4px 28px #49f1ce18}
+#playbox button{height:48px;font-weight:600}#play{padding:0 19px 0 22px;gap:10px;letter-spacing:1px}#play svg{width:17px;height:17px;fill:currentColor}#choice{width:44px;padding-right:4px}#choice svg{width:18px}#playbox i{height:19px;width:1px;background:#04352d44}#playbox button:hover{background:#b5fff1;color:#062b2b}
+#routes{position:absolute;left:0;top:calc(100% + 8px);width:205px;pointer-events:auto;border:1px solid #ffffff2e;background:#0c1b25f5;box-shadow:0 10px 34px #0006;border-radius:16px;overflow:hidden;z-index:5;padding:5px}#routes button{width:100%;font-size:15px;justify-content:start;gap:13px;padding:10px 16px;border-radius:10px}#routes button:hover{background:#ffffff14}#routes svg{color:var(--a)}
+#zoom{right:var(--m);top:46%;transform:translateY(-50%);flex-direction:column;gap:0;overflow:hidden}
+#zoom button{width:46px;height:50px}#zoom button:disabled{opacity:.28;cursor:default}#zoom i{background:#fff3;width:22px;height:1px}
+#guidance{bottom:calc(112px + 4.5vh);display:flex;gap:24px;font-size:14px;color:#d7dfe2;align-items:center;justify-content:center;width:100%;pointer-events:none;text-shadow:0 2px 7px #000}
+#guidance span{display:flex;align-items:center;gap:8px}#guidance svg{width:17px;height:18px}#guidance i{width:1px;height:14px;background:#ffffff4d}
+#pinline{inset:0;pointer-events:none;width:100%;height:100%;stroke-width:1;stroke:#cffff3b0;overflow:visible}
+#hot{white-space:nowrap;gap:7px;font-size:14px;letter-spacing:1px;color:#edffff;transform:translateY(-50%);padding:7px 13px;border:1px solid #ccfff540;border-radius:22px;background:#06161fa8;backdrop-filter:blur(12px)}#hot:hover{color:var(--a);background:#0b242b}#hot svg{width:14px;color:var(--a)}
+footer{left:calc(var(--m) + 15px);right:calc(var(--m) + 15px);bottom:clamp(16px,4.3vh,58px);height:80px}#track{inset:0;position:absolute;touch-action:none;cursor:ew-resize}#track:before{content:"";position:absolute;left:0;right:0;height:1px;bottom:42px;background:#cedfe875}#ruler{position:absolute;height:30px;bottom:43px;width:100%}
+#landmarks{position:absolute;inset:0;pointer-events:none}#landmarks button{display:block;position:absolute;white-space:nowrap;font-size:14px;color:#c3ced3;letter-spacing:1px;bottom:0;height:34px;transform:translateX(-50%);pointer-events:auto;padding:0 9px}#landmarks button:hover,#landmarks button.active{color:var(--a)}#landmarks button.active{font-weight:600}#landmarks button:before{content:"";position:absolute;top:-12px;background:currentColor;width:6px;height:6px;border-radius:50%;left:calc(50% - 3px)}
+#cursor{position:absolute;height:40px;width:2px;bottom:42px;background:linear-gradient(transparent,var(--a) 45%);box-shadow:0 0 14px #6affdc99;pointer-events:none;transform:translateX(-50%)}#cursor:after{content:"";position:absolute;bottom:-6px;left:-5px;width:12px;height:12px;border-radius:50%;background:#bcfff5;box-shadow:0 0 0 5px #75f6da38,0 0 20px 3px #6dffdfcc}#cursor span{position:absolute;bottom:40px;transform:translateX(-50%);font-weight:500;font-size:14px;white-space:nowrap;color:var(--a);text-shadow:0 1px 6px #000}
+#loading{background:#06121b;display:grid;place-content:center;justify-items:center;gap:20px;z-index:12;transition:opacity .4s}#loading svg{color:var(--a);width:63px;height:45px;animation:breath 1.25s infinite alternate}@keyframes breath{to{opacity:.33}}
+dialog{color:inherit;border:1px solid #ffffff31;max-height:85%;background:#0b1b25f7;padding:28px 32px;border-radius:24px;width:min(510px,92vw);box-shadow:0 15px 120px #000a}dialog::backdrop{background:#0008;backdrop-filter:blur(8px)}dialog h2{margin:0 0 20px;font-size:24px}dialog h3{font-size:16px;font-weight:500;margin:20px 0 7px;color:var(--a)}dialog p{font-size:15px}dialog button{position:absolute;right:20px;top:20px}dialog small{display:block;line-height:1.7;font-size:12px;margin-top:24px;color:#aabac4}
+#story{z-index:2}#quietExit{display:none}body.quiet #story,body.quiet #zoom,body.quiet #actions,body.quiet .brand,body.quiet #guidance,body.quiet footer,body.quiet #hot,body.quiet #pinline,body.quiet #shading{display:none}body.quiet #quietExit{display:flex;position:absolute;right:0;top:0;pointer-events:auto;opacity:.5}
+@media(max-height:690px){#guidance{display:none}#story{top:44%}#number{font-size:68px}#caption{font-size:14px}#playbox{margin-top:16px}#playbox button{height:42px}#routes{top:auto;bottom:52px}footer{bottom:14px}}
+@media(max-width:960px){#actions{gap:7px}#story{width:33%}#power{font-size:14px}#landmarks button{font-size:13px;letter-spacing:0}#guidance{display:none}.round{width:37px;height:37px}}
+@media(max-width:740px),(max-aspect-ratio:4/5){
+:root{--m:5vw}.brand{font-size:18px;gap:7px;letter-spacing:2px}.brand svg{width:35px}.brand small{font-size:8px;letter-spacing:2px}.round{width:35px;height:35px}.round svg{width:17px}header{top:max(15px,env(safe-area-inset-top))}
+#actions{gap:5px}#quiet{display:none}#story{top:auto;bottom:calc(94px + env(safe-area-inset-bottom));transform:none;width:90%;max-width:none}#band{font-size:12px}#readout{margin:4px 0 8px;gap:8px}#number{font-size:clamp(40px,6.3vh,63px)}#unit{font-size:25px}h1{font-size:23px;margin-bottom:5px}#caption{font-size:14px;max-width:100%;line-height:1.65;min-height:3.3em}
+#playbox{position:absolute;right:0;top:15px;margin:0}#playbox button{height:37px;font-size:13px}#play{padding:0 11px;gap:5px}#play svg{width:13px}#choice{width:30px}#routes{top:auto;bottom:100%;right:0;left:auto}
+#shading{background:linear-gradient(0deg,#030b12 3%,#050e16fa 14%,#051019ad 29%,transparent 52%,transparent 79%,#030c17a6)}
+#zoom{right:3vw;top:35%}#zoom button{width:36px;height:42px}#hot,#pinline{display:none}footer{bottom:calc(8px + env(safe-area-inset-bottom));height:76px}#ruler{height:23px}#cursor{height:27px}#cursor span{bottom:28px;font-size:12px}#landmarks button{font-size:12px;padding:0 5px}
+}
+@media(max-height:520px) and (orientation:landscape){header{top:10px}.brand small,#caption,#band,#hot,#pinline{display:none}#story{width:34%;bottom:auto;top:46%;transform:translateY(-50%)}#playbox{position:relative;top:0;margin-top:10px}#number{font-size:44px}#unit{font-size:20px}#readout{margin:4px 0 8px}h1{font-size:22px}#playbox button{height:36px;font-size:14px}footer{bottom:3px;height:64px}#cursor{height:20px}#cursor span{bottom:20px}#ruler{height:20px}#routes{top:0;left:0;bottom:auto}}
+@media(max-width:380px){#sound{display:none}#power{display:none}}
+#deepAction{pointer-events:auto;display:flex;gap:7px;margin-top:15px;color:#a7ebea;letter-spacing:1px;font-size:15px;padding:5px 4px;text-shadow:0 1px 5px #000}
+#deepAction svg{width:19px}#deepAction:hover{color:#fff}
+#routes{width:218px}#routes button{white-space:nowrap}
+#story.outer #unit{font-size:clamp(24px,2.45vw,46px)}#story.outer #power{display:none!important}
+#story.outer h1{font-size:clamp(24px,2.26vw,39px);letter-spacing:1px}
+@media(min-width:741px) and (min-aspect-ratio:4/5) and (min-height:691px){#story{top:45.7%}#story.outer{width:32%}#story.outer #caption{min-height:5.6em}}
+@media(max-width:740px),(max-aspect-ratio:4/5){
+#deepAction{position:absolute;right:0;top:calc(1.4em + clamp(40px,6.3vh,63px));font-size:13px;margin:0;padding:1px 0;gap:4px}
+#story.outer #number{font-size:clamp(34px,5.5vh,52px)}#story.outer #unit{font-size:clamp(17px,4.7vw,24px)}
+#story.outer h1{font-size:21px}#story.outer #caption{font-size:14px;min-height:3.3em}
+#story.outer #deepAction{top:calc(1.6em + clamp(34px,5.5vh,52px))}
+}
+@media(max-height:520px) and (orientation:landscape){#deepAction{position:relative;top:auto;left:0;font-size:13px;margin-top:7px}#story.outer #deepAction{top:auto}#story.outer #unit{font-size:19px}#story.outer #number{font-size:37px}#story.outer h1{font-size:19px}}
+@media(max-width:380px){#story.outer #number{font-size:35px}#story.outer #unit{font-size:17px}#story.outer #deepAction{top:57px}#play{letter-spacing:0}#story.outer #play{font-size:12px;padding:0 7px}}
+@media(min-width:741px) and (min-aspect-ratio:4/5){#story:not(.outer) #deepAction,#story.outer #deepAction{position:absolute;left:0;top:100%;margin-top:8px}
+#routes{top:auto;bottom:54px}#story.outer #deepAction{margin-top:9px}}
+@media(max-height:620px) and (orientation:landscape) and (min-width:741px){#story #routes{top:auto;bottom:44px}#story:not(.outer) #deepAction,#story.outer #deepAction{margin-top:0;font-size:13px}}
+@media(max-width:414px){#story.outer #readout{gap:5px}#story.outer #unit{font-size:18px}#story.outer #number{font-size:clamp(30px,10vw,40px)}
+#story.outer #deepAction{top:calc(1.65em + clamp(30px,10vw,40px))}}
+@media(max-width:359px){#story.outer #number{font-size:28px}#story.outer #unit{font-size:16px}#story.outer #deepAction{top:51px}#story.outer #playbox{top:8px}}
+</style></head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="infinity" viewBox="0 0 52 36"><path d="M24 15C17 6 14 5 10 6C-2 9 1 30 12 30C23 30 29 6 40 6C54 6 54 30 40 30C35 30 31 25 28 21" stroke-width="3.1"/><path d="M7 21C13 32 21 18 24 13M29 23C35 14 41 7 46 15" stroke-width="1.4" opacity=".8"/><circle cx="12" cy="18" r="2" fill="currentColor" stroke="none"/></symbol>
+</defs></svg>
+<canvas id="sky" aria-label="三维尺度场景，拖动旋转，滚轮或双指缩放"></canvas><div id="shading"></div>
+<svg id="pinline"><path id="linkpath"/><circle id="halo" r="8" fill="#6efbe426" stroke="#c1fff0"/><circle id="pin" r="3" fill="#abffe9" stroke="none"/></svg><button id="hot"></button>
+<header><div class="brand"><svg><use href="#infinity"/></svg><div>无限尺度<small>INFINITE SCALE</small></div></div>
+<div id="actions"><button class="round" id="sound" title="开启环境音"></button><button class="round" id="home" title="返回书桌 · Home"></button><button class="round" id="help" title="探索指南 · ?"></button><button class="round" id="quiet" title="纯净模式 · H"></button><button class="round" id="full" title="全屏 · F"></button></div><button class="round" id="quietExit" title="显示界面 · H"></button></header>
+<section id="story">
+<div id="band"></div>
+<div id="readout"><span id="number"></span><span id="unit"></span><span id="power"></span></div>
+<h1 id="subject"></h1><p id="caption"></p>
+<div id="playbox"><button id="play"></button><i></i><button id="choice" title="选择探索方向" aria-expanded="false"></button></div>
+<button id="deepAction" type="button" hidden><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4.6" transform="rotate(-33 12 12)"/><circle cx="12" cy="12" r="2.5"/><path d="M4 6h4M6 4v4m10 10h4m-2-2v4"/></svg><span></span></button>
+<div id="routes" hidden><button data-route="-1">深入微观</button><button data-route="1">飞向可观测宇宙</button><button data-route="0">全程漫游</button></div>
+</section>
+<aside id="zoom"><button id="closer" title="放大 · 进入更小尺度 (+)"></button><i></i><button id="farther" title="缩小 · 前往更大尺度 (−)"></button></aside>
+<div id="guidance"><span id="wheelHint">滚轮缩放</span><i></i><span id="dragHint">拖动旋转</span><i></i><span id="jumpHint">点击刻度跳转</span></div>
+<footer><div id="track" role="slider" aria-label="探索尺度" tabindex="0" aria-valuemin="0" aria-valuemax="24"><canvas id="ruler"></canvas></div><div id="landmarks"></div><div id="cursor"><span></span></div></footer>
+<dialog id="guide"><button class="round" id="closeGuide" title="关闭"></button><h2>探索指南</h2>
+<h3>从书桌出发</h3><p>向上滚动或双指张开，靠近物镜并深入微观。向下滚动或双指收拢，离开房间，飞向可观测宇宙。拖动画面可旋转观察，双击场景可恢复当前视角。</p>
+<h3>选择一段旅程</h3><p>拖动底部刻度或点击名称直接前往。按左右键逐站移动，按空格播放或暂停。自动探索默认深入微观，旁边的菜单可改为飞向可观测宇宙，或先抵达原子再飞越全部尺度。</p>
+<h3>银河系之外</h3><p>在书桌点击“银河系之外”可从银河系开始漫游，也可按 End 键直达可观测宇宙。到达后点击“换个观测点”，观察视界如何随观测者移动。浅色圆圈标记原来的范围。</p>
+<h3>如何读数</h3><p>左侧数值是当前故事对应的参考长度。刻度分段按对数插值，跨越较大的宇宙区间经过压缩。物体大小、间距、颜色与运动为教学示意，不能用作测量。</p>
+<h3>关于这间房</h3><p>次卧沿用了 RoomTwin V3.1 的估算布局，书桌和窗景为本次创作。镜片剖面采用示意设计。离开物镜后，视角转向载玻片的水样，再以三维模型展示光学显微镜无法直接分辨的结构。城市和星空均为示意。</p>
+<h3>能看到整个宇宙吗？</h3><p>可观测宇宙的直径约为 930 亿光年，指今天的共动尺度。光在传播时空间也在膨胀。球面标记当前观测视界，宇宙本身的大小与是否有限仍未确定。两处观测点的比较采用同一宇宙时刻的示意几何，没有重建过去光锥。</p>
+<p>星系与长丝由程序生成。室女座星系团是本星系群的近邻，标注的 5400 万光年为 M87 与我们的距离。拉尼亚凯亚的流线体现大致汇聚趋势，粒子运动经过加速。</p>
+<small>无限尺度 V1.1 · Three.js r128<br>地球底图  NASA / GSFC Scientific Visualization Studio，Blue Marble Next Generation，Reto Stöckli。云层为程序生成。尺度参考 NASA Science、ESA、夏威夷大学、OpenStax Biology、NIST CODATA。</small></dialog>
+<div id="loading"><svg><use href="#infinity"/></svg><span>正在准备三维场景</span></div>
+<script>
+//@THREE
+</script><script>
+'use strict';
+window.onerror=(msg,url,line)=>{let l=document.getElementById('loading');l.hidden=false;l.style.opacity=1;l.lastElementChild.textContent='场景未能加载，请确认浏览器已启用 WebGL。'+msg+' ('+line+')'};
+//@SIM
+</script></body></html>
